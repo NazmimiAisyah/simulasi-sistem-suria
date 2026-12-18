@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Interaktif Sistem Suria | Sains Tingkatan 2</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #070b19;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header h1 {
+      font-size: 1.1rem;
+      color: #f8fafc;
+      font-weight: 700;
+    }
+    header p {
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 14px;
+      padding: 14px;
+      flex: 1;
+    }
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    .canvas-wrap {
+      position: relative;
+      background: radial-gradient(circle at center, #0f172a 0%, #050814 100%);
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      overflow: hidden;
+      min-height: 460px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+    .hint-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid #334155;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      pointer-events: none;
+    }
+    .gravity-warning {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(185, 28, 28, 0.9);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: none;
+    }
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .card h2 {
+      font-size: 0.92rem;
+      color: #38bdf8;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 6px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    button {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: #334155; }
+    button.primary {
+      background: #0284c7;
+      border-color: #0ea5e9;
+      font-weight: 600;
+    }
+    button.primary:hover { background: #0369a1; }
+    button.danger {
+      background: #dc2626;
+      border-color: #ef4444;
+      font-weight: 600;
+    }
+    .control-group {
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+    }
+    .control-group label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      color: #cbd5e1;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #38bdf8;
+    }
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.82rem;
+    }
+    .toggle-list label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: #cbd5e1;
+    }
+    .planet-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .planet-pill {
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      border-radius: 6px;
+    }
+    .planet-pill.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+    .info-box {
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+    .info-box .p-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 6px;
+    }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px dashed #1e293b;
+    }
+    .info-row span:first-child { color: #94a3b8; }
+    .info-row span:last-child { color: #f1f5f9; font-weight: 500; text-align: right; }
+    .p-fact {
+      margin-top: 8px;
+      color: #cbd5e1;
+      background: #1e293b;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Simulasi Sistem Suria (Sains Tingkatan 2)</h1>
+      <p>Teroka pergerakan planet, laluan orbit dan peranan daya graviti Matahari</p>
+    </div>
+    <div style="font-size:0.78rem; color:#94a3b8;">
+      Aktiviti Inkuiri Digital (5 hingga 7 Minit)
+    </div>
+  </header>
+
+  <div class="main-grid">
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="solarCanvas"></canvas>
+      <div class="hint-badge">Klik mana-mana planet untuk melihat maklumat</div>
+      <div class="gravity-warning" id="gravityWarning">
+        Daya Graviti Dimatikan: Planet bergerak lurus meninggalkan orbit!
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div class="card">
+        <h2>Kawalan Simulasi</h2>
+        <div class="btn-row">
+          <button class="primary" id="btnPlayPause">Jeda</button>
+          <button id="btnGravity">Matikan Graviti</button>
+          <button id="btnReset">Set Semula</button>
+        </div>
+
+        <div class="control-group">
+          <label>
+            <span>Kelajuan Orbit</span>
+            <strong id="speedLabel">1.0x</strong>
+          </label>
+          <input type="range" id="speedSlider" min="0.2" max="3.0" step="0.2" value="1.0" />
+        </div>
+
+        <div class="toggle-list">
+          <label><input type="checkbox" id="chkOrbits" checked /> Papar Laluan Orbit</label>
+          <label><input type="checkbox" id="chkLabels" checked /> Papar Nama Planet</label>
+          <label><input type="checkbox" id="chkGravity" /> Papar Anak Panah Daya Graviti</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Maklumat Planet</h2>
+        <div class="planet-pills" id="planetPills"></div>
+        <div class="info-box" id="planetInfo"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("solarCanvas");
+    const ctx = canvas.getContext("2d");
+    const wrap = document.getElementById("canvasWrap");
+
+    const planets = [
+      {
+        name: "Utarid",
+        color: "#a8a29e",
+        radius: 5,
+        orbitFactor: 0.14,
+        speed: 4.15,
+        angle: 0.5,
+        dist: "0.39 AU",
+        period: "88 hari",
+        temp: "167 °C",
+        fact: "Planet paling hampir dengan Matahari dan bergerak paling laju dalam orbitnya."
+      },
+      {
+        name: "Zuhrah",
+        color: "#fbbf24",
+        radius: 7,
+        orbitFactor: 0.21,
+        speed: 1.62,
+        angle: 2.1,
+        dist: "0.72 AU",
+        period: "225 hari",
+        temp: "464 °C",
+        fact: "Planet paling panas akibat kesan rumah hijau yang kuat dan berputar dari timur ke barat."
+      },
+      {
+        name: "Bumi",
+        color: "#38bdf8",
+        radius: 8,
+        orbitFactor: 0.29,
+        speed: 1.0,
+        angle: 4.0,
+        dist: "1.00 AU",
+        period: "365 hari",
+        temp: "15 °C",
+        fact: "Satu-satunya planet yang diketahui mempunyai air dalam bentuk cecair dan hidupan."
+      },
+      {
+        name: "Marikh",
+        color: "#ef4444",
+        radius: 6,
+        orbitFactor: 0.37,
+        speed: 0.53,
+        angle: 1.2,
+        dist: "1.52 AU",
+        period: "687 hari",
+        temp: "-65 °C",
+        fact: "Dikenali sebagai Planet Merah kerana permukaan tanahnya mengandungi banyak oksida besi."
+      },
+      {
+        name: "Musytari",
+        color: "#fb923c",
+        radius: 14,
+        orbitFactor: 0.50,
+        speed: 0.22,
+        angle: 5.2,
+        dist: "5.20 AU",
+        period: "11.9 tahun",
+        temp: "-110 °C",
+        fact: "Planet terbesar dalam Sistem Suria dan mempunyai daya tarikan graviti yang sangat kuat."
+      },
+      {
+        name: "Zuhal",
+        color: "#fde047",
+        radius: 11,
+        orbitFactor: 0.64,
+        speed: 0.14,
+        angle: 3.3,
+        dist: "9.54 AU",
+        period: "29.5 tahun",
+        temp: "-140 °C",
+        ring: true,
+        fact: "Terkenal dengan sistem gegelang ais dan batuan yang sangat jelas di sekelilingnya."
+      },
+      {
+        name: "Uranus",
+        color: "#67e8f9",
+        radius: 9,
+        orbitFactor: 0.77,
+        speed: 0.09,
+        angle: 0.8,
+        dist: "19.2 AU",
+        period: "84 tahun",
+        temp: "-195 °C",
+        fact: "Berputar dalam keadaan mengiring pada paksinya dan berwarna biru kehijauan."
+      },
+      {
+        name: "Neptun",
+        color: "#60a5fa",
+        radius: 9,
+        orbitFactor: 0.90,
+        speed: 0.06,
+        angle: 2.7,
+        dist: "30.1 AU",
+        period: "165 tahun",
+        temp: "-200 °C",
+        fact: "Planet paling jauh dari Matahari dan mempunyai angin ribut yang sangat kencang."
+      }
+    ];
+
+    // Background stars
+    const stars = Array.from({ length: 140 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() * 1.4 + 0.3,
+      a: Math.random() * 0.7 + 0.2
+    }));
+
+    let isPlaying = true;
+    let gravityOn = true;
+    let speedMult = 1.0;
+    let selectedIndex = 2; // Bumi default
+
+    const btnPlayPause = document.getElementById("btnPlayPause");
+    const btnGravity = document.getElementById("btnGravity");
+    const btnReset = document.getElementById("btnReset");
+    const speedSlider = document.getElementById("speedSlider");
+    const speedLabel = document.getElementById("speedLabel");
+    const chkOrbits = document.getElementById("chkOrbits");
+    const chkLabels = document.getElementById("chkLabels");
+    const chkGravity = document.getElementById("chkGravity");
+    const gravityWarning = document.getElementById("gravityWarning");
+    const pillsEl = document.getElementById("planetPills");
+    const infoEl = document.getElementById("planetInfo");
+
+    function initPlanetState() {
+      const defaults = [0.5, 2.1, 4.0, 1.2, 5.2, 3.3, 0.8, 2.7];
+      planets.forEach((p, i) => {
+        p.angle = defaults[i];
+        p.detached = false;
+        p.x = 0;
+        p.y = 0;
+        p.vx = 0;
+        p.vy = 0;
+      });
+    }
+
+    function renderPills() {
+      pillsEl.innerHTML = "";
+      planets.forEach((p, idx) => {
+        const b = document.createElement("button");
+        b.className = "planet-pill" + (idx === selectedIndex ? " active" : "");
+        b.textContent = p.name;
+        b.onclick = () => selectPlanet(idx);
+        pillsEl.appendChild(b);
+      });
+    }
+
+    function selectPlanet(idx) {
+      selectedIndex = idx;
+      const p = planets[idx];
+      infoEl.innerHTML = `
+        <div class="p-title">${p.name}</div>
+        <div class="info-row"><span>Jarak dari Matahari</span><span>${p.dist}</span></div>
+        <div class="info-row"><span>Tempoh Orbit</span><span>${p.period}</span></div>
+        <div class="info-row"><span>Suhu Purata</span><span>${p.temp}</span></div>
+        <div class="p-fact">${p.fact}</div>
+      `;
+      renderPills();
+    }
+
+    function resize() {
+      canvas.width = wrap.clientWidth;
+      canvas.height = wrap.clientHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    btnPlayPause.onclick = () => {
+      isPlaying = !isPlaying;
+      btnPlayPause.textContent = isPlaying ? "Jeda" : "Main";
+    };
+
+    btnGravity.onclick = () => {
+      gravityOn = !gravityOn;
+      if (!gravityOn) {
+        btnGravity.textContent = "Hidupkan Graviti";
+        btnGravity.classList.add("danger");
+        gravityWarning.style.display = "block";
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const maxR = Math.min(cx, cy) * 0.92;
+        planets.forEach((p) => {
+          const r = p.orbitFactor * maxR;
+          p.x = cx + Math.cos(p.angle) * r;
+          p.y = cy + Math.sin(p.angle) * r;
+          const v = p.speed * 0.9 * speedMult;
+          p.vx = -Math.sin(p.angle) * v;
+          p.vy = Math.cos(p.angle) * v;
+          p.detached = true;
+        });
+      } else {
+        btnGravity.textContent = "Matikan Graviti";
+        btnGravity.classList.remove("danger");
+        gravityWarning.style.display = "none";
+        initPlanetState();
+      }
+    };
+
+    btnReset.onclick = () => {
+      gravityOn = true;
+      isPlaying = true;
+      speedMult = 1.0;
+      speedSlider.value = "1.0";
+      speedLabel.textContent = "1.0x";
+      btnPlayPause.textContent = "Jeda";
+      btnGravity.textContent = "Matikan Graviti";
+      btnGravity.classList.remove("danger");
+      gravityWarning.style.display = "none";
+      initPlanetState();
+    };
+
+    speedSlider.oninput = (e) => {
+      speedMult = parseFloat(e.target.value);
+      speedLabel.textContent = speedMult.toFixed(1) + "x";
+    };
+
+    canvas.addEventListener("click", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const maxR = Math.min(cx, cy) * 0.92;
+
+      planets.forEach((p, idx) => {
+        const px = p.detached ? p.x : cx + Math.cos(p.angle) * (p.orbitFactor * maxR);
+        const py = p.detached ? p.y : cy + Math.sin(p.angle) * (p.orbitFactor * maxR);
+        const dist = Math.hypot(mx - px, my - py);
+        if (dist <= p.radius + 12) {
+          selectPlanet(idx);
+        }
+      });
+    });
+
+    function drawArrow(x1, y1, x2, y2) {
+      const head = 6;
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.strokeStyle = "#f43f5e";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.fillStyle = "#f43f5e";
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Stars
+      stars.forEach((s) => {
+        ctx.fillStyle = `rgba(255, 255, 255, ${s.a})`;
+        ctx.beginPath();
+        ctx.arc(s.x * canvas.width, s.y * canvas.height, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const maxR = Math.min(cx, cy) * 0.92;
+
+      // Sun glow
+      const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 34);
+      grad.addColorStop(0, "#fef08a");
+      grad.addColorStop(0.5, "#f59e0b");
+      grad.addColorStop(1, "rgba(245, 158, 11, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (chkLabels.checked) {
+        ctx.fillStyle = "#fef08a";
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Matahari", cx, cy + 28);
+      }
+
+      planets.forEach((p, idx) => {
+        const orbitR = p.orbitFactor * maxR;
+
+        if (chkOrbits.checked) {
+          ctx.strokeStyle = idx === selectedIndex ? "rgba(56, 189, 248, 0.45)" : "rgba(148, 163, 184, 0.2)";
+          ctx.lineWidth = idx === selectedIndex ? 1.5 : 1;
+          ctx.beginPath();
+          ctx.arc(cx, cy, orbitR, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        if (isPlaying) {
+          if (gravityOn) {
+            p.angle += 0.008 * p.speed * speedMult;
+          } else {
+            p.x += p.vx * speedMult;
+            p.y += p.vy * speedMult;
+          }
+        }
+
+        const px = p.detached ? p.x : cx + Math.cos(p.angle) * orbitR;
+        const py = p.detached ? p.y : cy + Math.sin(p.angle) * orbitR;
+
+        // Gravity vector arrow pointing toward Sun
+        if (chkGravity.checked && gravityOn) {
+          const dx = cx - px;
+          const dy = cy - py;
+          const len = Math.hypot(dx, dy) || 1;
+          const arrowLen = Math.min(28, len * 0.4);
+          drawArrow(px, py, px + (dx / len) * arrowLen, py + (dy / len) * arrowLen);
+        }
+
+        // Selection ring
+        if (idx === selectedIndex) {
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(px, py, p.radius + 5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Saturn ring
+        if (p.ring) {
+          ctx.strokeStyle = "rgba(253, 224, 71, 0.7)";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(px, py, p.radius + 7, p.radius * 0.45, 0.35, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Planet body
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(px, py, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (chkLabels.checked) {
+          ctx.fillStyle = idx === selectedIndex ? "#38bdf8" : "#cbd5e1";
+          ctx.font = idx === selectedIndex ? "bold 11px sans-serif" : "10px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(p.name, px, py - p.radius - 6);
+        }
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    initPlanetState();
+    selectPlanet(2);
+    animate();
+  </script>
+</body>
+</html>
