@@ -445,7 +445,10 @@
           const r = p.orbitFactor * maxR;
           p.x = cx + Math.cos(p.angle) * r;
           p.y = cy + Math.sin(p.angle) * r;
-          const v = p.speed * 0.9 * speedMult;
+          p.startX = p.x;
+          p.startY = p.y;
+          // Ensure even slow outer planets visibly leave their orbit in a straight tangent line
+          const v = Math.max(0.75, p.speed * 0.9) * speedMult;
           p.vx = -Math.sin(p.angle) * v;
           p.vy = Math.cos(p.angle) * v;
           p.detached = true;
@@ -554,8 +557,10 @@
         const orbitR = p.orbitFactor * maxR;
 
         if (chkOrbits.checked) {
-          ctx.strokeStyle = idx === selectedIndex ? "rgba(56, 189, 248, 0.45)" : "rgba(148, 163, 184, 0.2)";
-          ctx.lineWidth = idx === selectedIndex ? 1.5 : 1;
+          ctx.strokeStyle = !gravityOn
+            ? "rgba(148, 163, 184, 0.12)"
+            : (idx === selectedIndex ? "rgba(56, 189, 248, 0.45)" : "rgba(148, 163, 184, 0.2)");
+          ctx.lineWidth = idx === selectedIndex && gravityOn ? 1.5 : 1;
           ctx.beginPath();
           ctx.arc(cx, cy, orbitR, 0, Math.PI * 2);
           ctx.stroke();
@@ -572,6 +577,19 @@
 
         const px = p.detached ? p.x : cx + Math.cos(p.angle) * orbitR;
         const py = p.detached ? p.y : cy + Math.sin(p.angle) * orbitR;
+
+        // Draw straight tangent trail when gravity is off
+        if (!gravityOn && p.detached) {
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = "rgba(248, 113, 113, 0.7)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(p.startX, p.startY);
+          ctx.lineTo(px, py);
+          ctx.stroke();
+          ctx.restore();
+        }
 
         // Gravity vector arrow pointing toward Sun
         if (chkGravity.checked && gravityOn) {
